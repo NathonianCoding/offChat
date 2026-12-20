@@ -53,6 +53,6 @@ export async function signIn(
       error: 'We could not reach the sign-in service. Please try again.',
     }
   }
-  console.log("Sign-in successful")
+
   redirect('/dashboard')
 }
