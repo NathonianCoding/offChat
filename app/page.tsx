@@ -1,4 +1,5 @@
 import tailwind from "tailwindcss/tailwind.css";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -17,18 +18,18 @@ export default function Home() {
         </a>
 
         <nav aria-label="Account" className="flex items-center gap-3">
-          <button
-            type="button"
+          <Link
+            href="/login"
             className="rounded-full px-4 py-2.5 text-sm font-medium text-[#514765] transition-colors hover:bg-[#f0ecf9] hover:text-[#35245e]"
           >
             Log in
-          </button>
-          <button
-            type="button"
+          </Link>
+          <Link
+            href="/signup"
             className="rounded-full bg-[#6d4bd1] px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-[#6d4bd1]/20 transition-colors hover:bg-[#5d3ec0]"
           >
             Sign up
-          </button>
+          </Link>
         </nav>
       </header>
 
