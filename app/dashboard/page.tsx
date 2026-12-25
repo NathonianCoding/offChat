@@ -1,5 +1,8 @@
 ﻿import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
+import { io } from 'next/cache'
+import { Suspense } from 'react'
+import DashboardLoading from './loading'
 
 async function getCurrentTimestamp() {
   'use cache'
@@ -16,7 +19,15 @@ type EventSummary = {
   event_start: string
 }
 
-export default async function DashboardPage() {
+export default function DashboardLayout() {
+  return (
+    <Suspense fallback={<DashboardLoading />}>
+      <AuthenticatedDashboardPage />
+    </Suspense>
+  )
+}
+async function AuthenticatedDashboardPage() {
+  await io();
   const supabase = await createClient()
   const {
     data: { user },

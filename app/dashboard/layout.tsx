@@ -2,12 +2,23 @@
 import { redirect } from 'next/navigation'
 import SignOutButton from './sign-out-button'
 import Link from 'next/link'
+import { io } from 'next/cache'
+import { Suspense } from 'react'
+import DashboardLoading from './loading'
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<DashboardLoading />}>
+      <AuthenticatedDashboardLayout>{children}</AuthenticatedDashboardLayout>
+    </Suspense>
+  )
+}
 
-export default async function DashboardLayout({
+async function AuthenticatedDashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  await io();
   const supabase = await createClient()
 
   const {
