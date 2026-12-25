@@ -1,6 +1,11 @@
 ﻿import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 
+async function getCurrentTimestamp() {
+  'use cache'
+  return Date.now()
+}
+
 const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
   timeStyle: 'short',
@@ -19,20 +24,25 @@ export default async function DashboardPage() {
   } = await supabase.auth.getUser()
 
   if (userError || !user) {
+    console.log("1. Error fetching user:", userError);
+    console.log("2. User data:", user);
     return (
+      
       <DashboardError>
         We couldn&apos;t load your upcoming events. Please refresh the page.
       </DashboardError>
     )
   }
 
+  const currentTimestamp = new Date(await getCurrentTimestamp()).toISOString()
   const { data: eventRoles, error } = await supabase
-    .from('EVENT_ROLE')
+    .from('event_role')
     .select('event_id, role, events!inner(title, event_start)')
     .eq('user_id', user.id)
-    .gt('events.event_start', new Date().toISOString())
+    .gt('events.event_start', currentTimestamp)
 
   if (error) {
+    console.log("3. Error fetching event roles:", error);
     return (
       <DashboardError>
         We couldn&apos;t load your upcoming events. Please try again later.
