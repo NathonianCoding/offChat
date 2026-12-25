@@ -101,12 +101,15 @@ async function AuthenticatedDashboardPage() {
               Upcoming events
             </h2>
           </div>
+          <div className="flex shrink-0 items-center gap-3">
           <Link
-            href="/dashboard/events"
-            className="shrink-0 text-sm font-semibold text-indigo-700 hover:text-indigo-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600"
+            href="/dashboard/create-event"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
           >
-            View all
+            <span aria-hidden="true" className="text-lg leading-none">+</span>
+            Create Event
           </Link>
+        </div>
         </div>
 
         {upcomingEvents.length > 0 ? (
