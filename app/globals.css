@@ -1,1 +1,89 @@
 ﻿@import "tailwindcss";
+
+.calendar-control {
+  display: inline-flex;
+  min-height: 2.5rem;
+  min-width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: white;
+  color: #475569;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.calendar-control:hover {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.calendar-control:focus-visible {
+  outline: 2px solid #7c3aed;
+  outline-offset: 2px;
+}
+
+.event-calendar .fc {
+  --fc-border-color: #e2e8f0;
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: #f8fafc;
+  --fc-today-bg-color: #f5f3ff;
+  color: #334155;
+  font-size: 0.875rem;
+}
+
+.event-calendar .fc .fc-col-header-cell-cushion {
+  padding: 0.75rem 0.25rem;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.event-calendar .fc .fc-daygrid-day-number,
+.event-calendar .fc .fc-timegrid-axis-cushion,
+.event-calendar .fc .fc-timegrid-slot-label-cushion {
+  color: #64748b;
+  text-decoration: none;
+}
+
+.event-calendar .fc .fc-daygrid-day-number {
+  padding: 0.45rem;
+  font-size: 0.75rem;
+}
+
+.event-calendar .fc .fc-event {
+  border-radius: 0.35rem;
+  border-width: 0;
+  padding: 0.1rem 0.25rem;
+}
+
+.event-calendar .fc .fc-event-title,
+.event-calendar .fc .fc-event-time {
+  font-weight: 600;
+}
+
+.event-calendar .fc .fc-timegrid-event {
+  min-height: 1.75rem;
+}
+
+.event-calendar .fc .fc-timegrid-event .fc-event-main {
+  padding: 0.15rem 0.25rem;
+}
+
+@media (max-width: 640px) {
+  .event-calendar .fc {
+    font-size: 0.75rem;
+  }
+
+  .event-calendar .fc .fc-col-header-cell-cushion {
+    font-size: 0.625rem;
+    letter-spacing: 0;
+  }
+
+  .event-calendar .fc .fc-daygrid-event {
+    padding: 0.05rem 0.15rem;
+  }
+}
