@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import EventCalendar, { type CalendarAvailability } from './event-calendar'
 import EventHeader from './event-header'
+import InviteParticipants from './invite-participants'
 import EditEventModal from './edit-event-modal'
 import SubmitAvailabilityModal from './submit-availability-modal'
 import { submitAvailability, updateEventSchedule } from './actions'
@@ -19,10 +20,12 @@ type EventDetails = {
 export default function EventPage({
   event,
   role,
+  calendarNow,
   availability,
 }: {
   event: EventDetails
   role: string
+  calendarNow: string
   availability: CalendarAvailability[]
 }) {
   const router = useRouter()
@@ -55,6 +58,10 @@ export default function EventPage({
         onEdit={() => setEditModalOpen(true)}
       />
 
+      {role === 'ORGANISER' && (
+        <InviteParticipants eventId={event.event_id} />
+      )}
+
       <section
         aria-labelledby="availability-heading"
         className="mt-7 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm sm:mt-9"
@@ -83,7 +90,10 @@ export default function EventPage({
             Submit availability
           </button>
         </div>
-        <EventCalendar availability={availability} />
+        <EventCalendar
+          availability={availability}
+          calendarNow={calendarNow}
+        />
       </section>
 
       {availabilityModalOpen && (

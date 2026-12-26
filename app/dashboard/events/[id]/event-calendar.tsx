@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
@@ -50,10 +50,13 @@ function AvailabilityEvent({ event, timeText }: EventContentArg) {
 
 export default function EventCalendar({
   availability,
+  calendarNow,
 }: {
   availability: CalendarAvailability[]
+  calendarNow: string
 }) {
   const calendarRef = useRef<FullCalendar>(null)
+  const getCalendarNow = useCallback(() => calendarNow, [calendarNow])
   const [view, setView] = useState<'dayGridMonth' | 'timeGridWeek'>(
     'dayGridMonth',
   )
@@ -150,6 +153,8 @@ export default function EventCalendar({
           ref={calendarRef}
           plugins={[dayGridPlugin, timeGridPlugin]}
           initialView="dayGridMonth"
+          initialDate={calendarNow}
+          now={getCalendarNow}
           headerToolbar={false}
           height="auto"
           dayMaxEvents={false}

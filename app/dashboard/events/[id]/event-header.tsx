@@ -13,18 +13,17 @@ const dateOptions: Intl.DateTimeFormatOptions = {
 }
 
 function formatEventDate(value: string, timezone: string) {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('en-US', {
     ...dateOptions,
     timeZone: timezone,
   }).format(new Date(value))
 }
 
 function formatEventTime(value: string, timezone: string) {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('en-US', {
     hour: 'numeric',
     minute: '2-digit',
     timeZone: timezone,
-    timeZoneName: 'short',
   }).format(new Date(value))
 }
 

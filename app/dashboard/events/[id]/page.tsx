@@ -1,6 +1,13 @@
 ﻿import { notFound, redirect } from 'next/navigation'
+import { io } from 'next/cache'
+import { Suspense } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import EventPage from './event-page'
+
+async function getCurrentTimestamp() {
+  'use cache'
+  return Date.now()
+}
 
 type EventRow = {
   event_id: string
@@ -22,7 +29,21 @@ export default async function EventDetailPage({
 }: {
   params: Promise<{ id: string }>
 }) {
+  return (
+    <Suspense fallback={<EventPageLoading />}>
+      <EventDetailContent params={params} />
+    </Suspense>
+  )
+}
+
+async function EventDetailContent({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
+  await io()
   const { id } = await params
+  const calendarNow = new Date(await getCurrentTimestamp()).toISOString()
   const supabase = await createClient()
   const {
     data: { user },
@@ -106,6 +127,7 @@ export default async function EventDetailPage({
     <EventPage
       event={eventDetails}
       role={role.role}
+      calendarNow={calendarNow}
       availability={availabilityRows.map((interval) => ({
         id: interval.availability_id,
         userId: interval.user_id,
@@ -114,5 +136,44 @@ export default async function EventDetailPage({
         end: interval.end_time,
       }))}
     />
+  )
+}
+
+function EventPageLoading() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading event"
+      className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14"
+    >
+      <span className="sr-only">Loading event details</span>
+      <div aria-hidden="true" className="animate-pulse">
+        <div className="rounded-3xl bg-gradient-to-br from-violet-700 via-purple-700 to-fuchsia-700 p-5 shadow-lg sm:p-8">
+          <div className="h-4 w-28 rounded bg-white/25" />
+          <div className="mt-4 h-10 w-2/3 rounded-lg bg-white/25" />
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <div className="h-24 rounded-2xl bg-white/15" />
+            <div className="h-24 rounded-2xl bg-white/15" />
+          </div>
+        </div>
+        <div className="mt-7 overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-5">
+            <div>
+              <div className="h-3 w-24 rounded bg-slate-200" />
+              <div className="mt-2 h-6 w-52 rounded bg-slate-200" />
+            </div>
+            <div className="h-11 w-48 rounded-xl bg-violet-100" />
+          </div>
+          <div className="grid grid-cols-7 gap-px pt-5">
+            {Array.from({ length: 35 }, (_, index) => (
+              <div
+                key={index}
+                className="h-16 rounded border border-slate-100 bg-slate-50 sm:h-24"
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
