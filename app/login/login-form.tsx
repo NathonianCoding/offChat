@@ -68,6 +68,15 @@ export default function LoginForm() {
             />
           </div>
 
+          <div className="-mt-2 flex justify-end">
+            <Link
+              href="/forgot-password"
+              className="text-sm font-medium text-[#6042ba] hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+
           {state.error && (
             <p role="alert" className="text-sm text-red-700">
               {state.error}
