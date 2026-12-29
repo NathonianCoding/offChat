@@ -1,6 +1,9 @@
 'use client'
 
 import {
+  Dialog,
+  DialogPanel,
+  DialogTitle,
   Combobox,
   ComboboxButton,
   ComboboxInput,
@@ -18,11 +21,14 @@ type InviteCandidate = {
   username: string
 }
 
+type InviteRole = 'ORGANISER' | 'PARTICIPANT'
+
 export default function InviteParticipants({ eventId }: { eventId: string }) {
   const [query, setQuery] = useState('')
   const [candidates, setCandidates] = useState<InviteCandidate[]>([])
   const [selected, setSelected] = useState<InviteCandidate | null>(null)
   const [invited, setInvited] = useState<InviteCandidate[]>([])
+  const [inviteRole, setInviteRole] = useState<InviteRole>('PARTICIPANT')
   const [isSearching, setIsSearching] = useState(false)
   const [isInviting, setIsInviting] = useState(false)
   const [searchError, setSearchError] = useState<string | null>(null)
@@ -74,7 +80,7 @@ export default function InviteParticipants({ eventId }: { eventId: string }) {
     }
   }, [eventId, query])
 
-  async function handleSelection(candidate: InviteCandidate | null) {
+  function handleSelection(candidate: InviteCandidate | null) {
     if (!candidate || isInviting) {
       return
     }
@@ -82,22 +88,33 @@ export default function InviteParticipants({ eventId }: { eventId: string }) {
     setSelected(candidate)
     setInviteError(null)
     setInviteSuccess(null)
+  }
+
+  async function confirmInvitation() {
+    if (!selected || isInviting) {
+      return
+    }
+
     setIsInviting(true)
 
     try {
-      const result = await inviteEventParticipant(eventId, candidate.userId)
+      const result = await inviteEventParticipant(
+        eventId,
+        selected.userId,
+        inviteRole,
+      )
       const invitedPerson = result.invited
       if (result.error || !invitedPerson) {
         setInviteError(result.error ?? 'We could not create this invitation.')
-        setSelected(null)
         return
       }
 
       setInvited((current) => [...current, invitedPerson])
       setCandidates((current) =>
-        current.filter((person) => person.userId !== candidate.userId),
+        current.filter((person) => person.userId !== selected.userId),
       )
       setInviteSuccess(`Invitation created for ${invitedPerson.username}.`)
+      setInviteError(null)
       setQuery('')
       setSelected(null)
       setIsSearching(false)
@@ -108,7 +125,6 @@ export default function InviteParticipants({ eventId }: { eventId: string }) {
         error instanceof Error ? error.name : 'Unknown error',
       )
       setInviteError('We could not create this invitation. Please try again.')
-      setSelected(null)
     } finally {
       setIsInviting(false)
     }
@@ -209,7 +225,7 @@ export default function InviteParticipants({ eventId }: { eventId: string }) {
                   ? 'No eligible users found.'
                   : ''}
       </p>
-      {inviteError && (
+      {!selected && inviteError && (
         <p role="alert" className="mt-2 text-sm font-medium text-rose-700">
           {inviteError}
         </p>
@@ -240,6 +256,78 @@ export default function InviteParticipants({ eventId }: { eventId: string }) {
           </ul>
         </div>
       )}
+
+      <Dialog
+        open={selected !== null}
+        onClose={() => {
+          if (!isInviting) {
+            setSelected(null)
+          }
+        }}
+        className="relative z-50"
+      >
+        <div className="fixed inset-0 bg-slate-950/40" aria-hidden="true" />
+        <div className="fixed inset-0 flex items-center justify-center p-4">
+          <DialogPanel className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <DialogTitle className="text-lg font-bold text-slate-950">
+              Invite {selected?.username}
+            </DialogTitle>
+            <p className="mt-1 text-sm text-slate-600">
+              Choose the role for this event invitation.
+            </p>
+            <label
+              htmlFor="invite-role"
+              className="mt-5 block text-sm font-semibold text-slate-800"
+            >
+              Role
+            </label>
+            <select
+              id="invite-role"
+              value={inviteRole}
+              disabled={isInviting}
+              onChange={(event) => {
+                const nextRole = event.currentTarget.value
+                if (
+                  nextRole === 'ORGANISER' ||
+                  nextRole === 'PARTICIPANT'
+                ) {
+                  setInviteRole(nextRole)
+                }
+              }}
+              className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-500/10 disabled:bg-slate-50"
+            >
+              <option value="PARTICIPANT">Participant</option>
+              <option value="ORGANISER">Organiser</option>
+            </select>
+            {inviteError && (
+              <p role="alert" className="mt-3 text-sm font-medium text-rose-700">
+                {inviteError}
+              </p>
+            )}
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                disabled={isInviting}
+                onClick={() => {
+                  setSelected(null)
+                  setInviteError(null)
+                }}
+                className="min-h-10 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isInviting}
+                onClick={() => void confirmInvitation()}
+                className="min-h-10 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60"
+              >
+                {isInviting ? 'Sending...' : 'Confirm invitation'}
+              </button>
+            </div>
+          </DialogPanel>
+        </div>
+      </Dialog>
     </section>
   )
 }

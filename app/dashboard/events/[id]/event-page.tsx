@@ -17,14 +17,22 @@ type EventDetails = {
   timezone: string
 }
 
+type AcceptedMember = {
+  userId: string
+  username: string
+  role: string
+}
+
 export default function EventPage({
   event,
   role,
+  acceptedMembers,
   calendarNow,
   availability,
 }: {
   event: EventDetails
   role: string
+  acceptedMembers: AcceptedMember[]
   calendarNow: string
   availability: CalendarAvailability[]
 }) {
@@ -57,6 +65,37 @@ export default function EventPage({
         isOrganiser={role === 'ORGANISER'}
         onEdit={() => setEditModalOpen(true)}
       />
+
+      <section
+        aria-labelledby="accepted-members-heading"
+        className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+      >
+        <h2
+          id="accepted-members-heading"
+          className="text-sm font-semibold text-slate-800"
+        >
+          Members
+        </h2>
+        {acceptedMembers.length > 0 ? (
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {acceptedMembers.map((member) => (
+              <li
+                key={member.userId}
+                className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-violet-50/50 px-3 py-1.5 text-sm text-slate-800"
+              >
+                <span className="font-semibold">{member.username}</span>
+                <span className="rounded-full bg-white px-2 py-0.5 text-xs font-medium text-violet-700">
+                  {member.role}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-slate-600">
+            No accepted members yet.
+          </p>
+        )}
+      </section>
 
       {role === 'ORGANISER' && (
         <InviteParticipants eventId={event.event_id} />

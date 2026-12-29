@@ -24,6 +24,11 @@ type AvailabilityRow = {
   end_time: string
 }
 
+type AcceptedMember = {
+  user_id: string
+  role: 'ORGANISER' | 'PARTICIPANT'
+}
+
 export default async function EventDetailPage({
   params,
 }: {
@@ -86,6 +91,55 @@ async function EventDetailContent({
   }
 
   const eventDetails = event as EventRow
+  const { data: acceptedRoles, error: acceptedRolesError } = await supabase
+    .from('event_role')
+    .select('user_id, role')
+    .eq('event_id', id)
+    .eq('invitation_status', 'ACCEPTED')
+
+  if (acceptedRolesError) {
+    console.error('Accepted event members lookup failed:', {
+      code: acceptedRolesError.code,
+    })
+    throw new Error('We could not load accepted event members.')
+  }
+
+  const acceptedMemberRows = (acceptedRoles ?? []) as AcceptedMember[]
+  const acceptedMemberIds = acceptedMemberRows.map((member) => member.user_id)
+  const acceptedMembers: { userId: string; username: string; role: string }[] =
+    []
+
+  if (acceptedMemberIds.length > 0) {
+    const { data: memberProfiles, error: memberProfilesError } = await supabase
+      .from('profiles')
+      .select('user_id, username')
+      .in('user_id', acceptedMemberIds)
+
+    if (memberProfilesError) {
+      console.error('Accepted member profile lookup failed:', {
+        code: memberProfilesError.code,
+      })
+      throw new Error('We could not load accepted event members.')
+    }
+
+    const usernamesById = new Map(
+      (memberProfiles ?? []).map((profile) => [
+        profile.user_id,
+        profile.username,
+      ]),
+    )
+    for (const member of acceptedMemberRows) {
+      const username = usernamesById.get(member.user_id)
+      if (username) {
+        acceptedMembers.push({
+          userId: member.user_id,
+          username,
+          role: member.role,
+        })
+      }
+    }
+  }
+
   const { data: availability, error: availabilityError } = await supabase
     .from('event_availability')
     .select('availability_id, user_id, start_time, end_time')
@@ -127,6 +181,7 @@ async function EventDetailContent({
     <EventPage
       event={eventDetails}
       role={role.role}
+      acceptedMembers={acceptedMembers}
       calendarNow={calendarNow}
       availability={availabilityRows.map((interval) => ({
         id: interval.availability_id,

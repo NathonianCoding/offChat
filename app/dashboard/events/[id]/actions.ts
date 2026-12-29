@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 
 type ActionResult = { error: string | null }
 type InviteCandidate = { userId: string; username: string }
+type EventRole = 'ORGANISER' | 'PARTICIPANT'
 
 async function getOrganiserAccess(eventId: string) {
   if (!eventId) {
@@ -266,14 +267,16 @@ export async function searchInviteCandidates(
 export async function inviteEventParticipant(
   eventId: string,
   invitedUserId: string,
+  role: EventRole,
 ): Promise<{ invited: InviteCandidate | null; error: string | null }> {
   if (
     typeof eventId !== 'string' ||
     !eventId ||
     typeof invitedUserId !== 'string' ||
-    !invitedUserId
+    !invitedUserId ||
+    (role !== 'ORGANISER' && role !== 'PARTICIPANT')
   ) {
-    return { invited: null, error: 'Choose a valid user to invite.' }
+    return { invited: null, error: 'Choose a valid user and role to invite.' }
   }
 
   const access = await getOrganiserAccess(eventId)
@@ -331,7 +334,7 @@ export async function inviteEventParticipant(
     .insert({
       event_id: eventId,
       user_id: invitedUserId,
-      role: 'PARTICIPANT',
+      role,
       invitation_status: 'PENDING',
       attending_event: null,
     })
