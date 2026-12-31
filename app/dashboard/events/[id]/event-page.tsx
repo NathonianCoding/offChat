@@ -7,7 +7,12 @@ import EventHeader from './event-header'
 import InviteParticipants from './invite-participants'
 import EditEventModal from './edit-event-modal'
 import SubmitAvailabilityModal from './submit-availability-modal'
-import { submitAvailability, updateEventSchedule } from './actions'
+import LeaveGroupModal from './leave-group-modal'
+import {
+  leaveEventGroup,
+  submitAvailability,
+  updateEventSchedule,
+} from './actions'
 
 type EventDetails = {
   event_id: string
@@ -39,6 +44,7 @@ export default function EventPage({
   const router = useRouter()
   const [availabilityModalOpen, setAvailabilityModalOpen] = useState(false)
   const [editModalOpen, setEditModalOpen] = useState(false)
+  const [leaveModalOpen, setLeaveModalOpen] = useState(false)
 
   async function handleAvailabilitySubmit(start: string, end: string) {
     const result = await submitAvailability(event.event_id, start, end)
@@ -54,6 +60,14 @@ export default function EventPage({
     if (!result.error) {
       setEditModalOpen(false)
       router.refresh()
+    }
+    return result
+  }
+
+  async function handleLeaveGroup() {
+    const result = await leaveEventGroup(event.event_id)
+    if (!result.error) {
+      router.replace('/dashboard/events')
     }
     return result
   }
@@ -147,6 +161,21 @@ export default function EventPage({
           eventEnd={event.event_end}
           onClose={() => setEditModalOpen(false)}
           onSubmit={handleScheduleUpdate}
+        />
+      )}
+      <div className="mt-8 flex justify-end">
+        <button
+          type="button"
+          onClick={() => setLeaveModalOpen(true)}
+          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 shadow-sm transition hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+        >
+          Leave group
+        </button>
+      </div>
+      {leaveModalOpen && (
+        <LeaveGroupModal
+          onClose={() => setLeaveModalOpen(false)}
+          onLeave={handleLeaveGroup}
         />
       )}
     </div>

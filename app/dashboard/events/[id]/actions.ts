@@ -361,3 +361,43 @@ export async function inviteEventParticipant(
     error: null,
   }
 }
+
+export async function leaveEventGroup(
+  eventId: string,
+): Promise<ActionResult> {
+  if (typeof eventId !== 'string' || !eventId) {
+    return { error: 'This event could not be found.' }
+  }
+
+  const supabase = await createClient()
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser()
+
+  if (userError || !user) {
+    return { error: 'Please sign in again to leave this event.' }
+  }
+
+  const { data: deletedRole, error } = await supabase
+    .from('event_role')
+    .delete()
+    .eq('event_id', eventId)
+    .eq('user_id', user.id)
+    .select('event_id')
+    .maybeSingle()
+  console.log(error);
+  if (error) {
+    console.error('Leaving event failed:', { code: error.code })
+    return { error: 'We could not remove you from this event. Please try again.' }
+  }
+
+  if (!deletedRole) {
+    return { error: 'You are no longer a member of this event.' }
+  }
+
+  revalidatePath(`/dashboard/events/${eventId}`)
+  revalidatePath('/dashboard/events')
+  revalidatePath('/dashboard')
+  return { error: null }
+}
