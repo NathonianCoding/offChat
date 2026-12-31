@@ -41,6 +41,7 @@ export default async function EventsPage({
     .from('event_role')
     .select('event_id, role, events!inner(title, event_start)')
     .eq('user_id', user.id)
+    .eq('invitation_status', 'ACCEPTED')
 
   if (error) {
     console.error('Event list lookup failed:', { code: error.code })

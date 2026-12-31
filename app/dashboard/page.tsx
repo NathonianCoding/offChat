@@ -46,17 +46,31 @@ async function AuthenticatedDashboardPage() {
   }
 
   const currentTimestamp = new Date(await getCurrentTimestamp()).toISOString()
-  const { data: eventRoles, error } = await supabase
-    .from('event_role')
-    .select('event_id, role, events!inner(title, event_start)')
-    .eq('user_id', user.id)
-    .gt('events.event_start', currentTimestamp)
+  const [eventRolesResult, pendingInvitationsResult] = await Promise.all([
+    supabase
+      .from('event_role')
+      .select('event_id, role, events!inner(title, event_start)')
+      .eq('user_id', user.id)
+      .eq('invitation_status', 'ACCEPTED')
+      .gt('events.event_start', currentTimestamp),
+    supabase
+      .from('event_role')
+      .select('event_id', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .eq('invitation_status', 'PENDING'),
+  ])
+  const { data: eventRoles, error } = eventRolesResult
+  const { count: pendingInvitationCount, error: pendingInvitationsError } =
+    pendingInvitationsResult
 
-  if (error) {
-    console.log("3. Error fetching event roles:", error);
+  if (error || pendingInvitationsError) {
+    console.error('Dashboard event or invitation lookup failed:', {
+      eventRolesCode: error?.code,
+      pendingInvitationsCode: pendingInvitationsError?.code,
+    })
     return (
       <DashboardError>
-        We couldn&apos;t load your upcoming events. Please try again later.
+        We couldn&apos;t load your dashboard. Please try again later.
       </DashboardError>
     )
   }
@@ -166,6 +180,7 @@ async function AuthenticatedDashboardPage() {
           title="Invitations"
           description="View invitations to join events."
           symbol="✉"
+          count={pendingInvitationCount ?? 0}
         />
       </nav>
     </div>
@@ -177,11 +192,13 @@ function NavigationCard({
   title,
   description,
   symbol,
+  count,
 }: {
   href: string
   title: string
   description: string
   symbol: string
+  count?: number
 }) {
   return (
     <Link
@@ -196,11 +213,24 @@ function NavigationCard({
           {description}
         </span>
       </span>
-      <span
-        aria-hidden="true"
-        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-lg text-slate-700 transition group-hover:bg-indigo-50 group-hover:text-indigo-700"
-      >
-        {symbol}
+      <span className="relative flex size-11 shrink-0 items-center justify-center">
+        <span
+          aria-hidden="true"
+          className="flex size-11 items-center justify-center rounded-full bg-slate-100 text-lg text-slate-700 transition group-hover:bg-indigo-50 group-hover:text-indigo-700"
+        >
+          {symbol}
+        </span>
+        {count !== undefined && count > 0 && (
+          <>
+            <span
+              aria-hidden="true"
+              className="absolute -right-1.5 -top-1.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold leading-none text-white ring-2 ring-white"
+            >
+              {count}
+            </span>
+            <span className="sr-only">{count} pending invitations</span>
+          </>
+        )}
       </span>
     </Link>
   )
