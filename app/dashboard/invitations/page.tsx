@@ -1,4 +1,6 @@
 ﻿import { redirect } from 'next/navigation'
+import { io } from 'next/cache'
+import { Suspense } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { respondToInvitation } from './actions'
 
@@ -8,7 +10,16 @@ type InvitationRow = {
   events: { title: string } | { title: string }[]
 }
 
-export default async function InvitationsPage() {
+export default function InvitationsPage() {
+  return (
+    <Suspense fallback={<InvitationsLoading />}>
+      <InvitationsContent />
+    </Suspense>
+  )
+}
+
+async function InvitationsContent() {
+  await io()
   const supabase = await createClient()
   const {
     data: { user },
@@ -133,6 +144,47 @@ export default async function InvitationsPage() {
             You have no pending invitations.
           </p>
         )}
+      </section>
+    </div>
+  )
+}
+
+function InvitationsLoading() {
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+      <section
+        aria-labelledby="invitations-heading"
+        aria-busy="true"
+        className="animate-pulse"
+      >
+        <div className="mb-6 text-center">
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-indigo-600">
+            Your events
+          </p>
+          <h2
+            id="invitations-heading"
+            className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl"
+          >
+            Invitations
+          </h2>
+        </div>
+        <ul aria-label="Loading invitations" className="space-y-3">
+          {[0, 1].map((item) => (
+            <li
+              key={item}
+              className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:px-5"
+            >
+              <div className="min-w-0 flex-1">
+                <div className="h-5 w-2/3 rounded bg-slate-200" />
+                <div className="mt-2 h-4 w-24 rounded bg-slate-100" />
+              </div>
+              <div className="flex gap-2">
+                <div className="size-11 rounded-xl bg-emerald-100" />
+                <div className="size-11 rounded-xl bg-rose-100" />
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   )

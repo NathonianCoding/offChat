@@ -1,6 +1,7 @@
 ﻿import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { io } from 'next/cache'
+import { Suspense } from 'react'
 import { createClient } from '@/lib/supabase/server'
 
 type EventSummary = {
@@ -19,7 +20,19 @@ const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
   timeStyle: 'short',
 })
 
-export default async function EventsPage({
+export default function EventsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ search?: string | string[] }>
+}) {
+  return (
+    <Suspense fallback={<EventsPageLoading />}>
+      <EventsContent searchParams={searchParams} />
+    </Suspense>
+  )
+}
+
+async function EventsContent({
   searchParams,
 }: {
   searchParams: Promise<{ search?: string | string[] }>
@@ -160,6 +173,45 @@ export default async function EventsPage({
               : 'No events yet.'}
           </p>
         )}
+      </section>
+    </div>
+  )
+}
+
+function EventsPageLoading() {
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <section aria-labelledby="events-heading" aria-busy="true">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-indigo-600">
+              Your plans
+            </p>
+            <h2
+              id="events-heading"
+              className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl"
+            >
+              My Events
+            </h2>
+          </div>
+          <div className="h-10 w-32 animate-pulse rounded-xl bg-slate-100" />
+        </div>
+        <div className="mb-6 flex animate-pulse gap-3">
+          <div className="h-11 flex-1 rounded-xl bg-slate-100" />
+          <div className="h-11 w-20 rounded-xl bg-indigo-100" />
+        </div>
+        <ul aria-label="Loading events" className="flex flex-wrap gap-4">
+          {[0, 1, 2].map((item) => (
+            <li
+              key={item}
+              className="h-48 w-full animate-pulse rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)]"
+            >
+              <div className="h-6 w-24 rounded-full bg-indigo-50" />
+              <div className="mt-4 h-6 w-2/3 rounded bg-slate-100" />
+              <div className="mt-8 h-4 w-1/2 rounded bg-slate-100" />
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   )
