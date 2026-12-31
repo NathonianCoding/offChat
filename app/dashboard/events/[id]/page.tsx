@@ -27,6 +27,7 @@ type AvailabilityRow = {
 type AcceptedMember = {
   user_id: string
   role: 'ORGANISER' | 'PARTICIPANT'
+  attending_event: boolean | null
 }
 
 export default async function EventDetailPage({
@@ -61,7 +62,7 @@ async function EventDetailContent({
 
   const { data: role, error: roleError } = await supabase
     .from('event_role')
-    .select('role')
+    .select('role, invitation_status, attending_event')
     .eq('event_id', id)
     .eq('user_id', user.id)
     .maybeSingle()
@@ -93,7 +94,7 @@ async function EventDetailContent({
   const eventDetails = event as EventRow
   const { data: acceptedRoles, error: acceptedRolesError } = await supabase
     .from('event_role')
-    .select('user_id, role')
+    .select('user_id, role, attending_event')
     .eq('event_id', id)
     .eq('invitation_status', 'ACCEPTED')
 
@@ -106,8 +107,12 @@ async function EventDetailContent({
 
   const acceptedMemberRows = (acceptedRoles ?? []) as AcceptedMember[]
   const acceptedMemberIds = acceptedMemberRows.map((member) => member.user_id)
-  const acceptedMembers: { userId: string; username: string; role: string }[] =
-    []
+  const acceptedMembers: {
+    userId: string
+    username: string
+    role: string
+    attendingEvent: boolean | null
+  }[] = []
 
   if (acceptedMemberIds.length > 0) {
     const { data: memberProfiles, error: memberProfilesError } = await supabase
@@ -135,6 +140,7 @@ async function EventDetailContent({
           userId: member.user_id,
           username,
           role: member.role,
+          attendingEvent: member.attending_event,
         })
       }
     }
@@ -181,6 +187,8 @@ async function EventDetailContent({
     <EventPage
       event={eventDetails}
       role={role.role}
+      canRespondToAttendance={role.invitation_status === 'ACCEPTED'}
+      attendingEvent={role.attending_event}
       acceptedMembers={acceptedMembers}
       calendarNow={calendarNow}
       availability={availabilityRows.map((interval) => ({

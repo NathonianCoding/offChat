@@ -401,3 +401,47 @@ export async function leaveEventGroup(
   revalidatePath('/dashboard')
   return { error: null }
 }
+
+export async function setEventAttendance(
+  eventId: string,
+  attending: boolean | null,
+): Promise<ActionResult> {
+  if (
+    typeof eventId !== 'string' ||
+    !eventId ||
+    (attending !== null && typeof attending !== 'boolean')
+  ) {
+    return { error: 'This attendance response is invalid.' }
+  }
+
+  const supabase = await createClient()
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser()
+
+  if (userError || !user) {
+    return { error: 'Please sign in again to update your attendance.' }
+  }
+
+  const { data: updatedRole, error } = await supabase
+    .from('event_role')
+    .update({ attending_event: attending })
+    .eq('event_id', eventId)
+    .eq('user_id', user.id)
+    .eq('invitation_status', 'ACCEPTED')
+    .select('event_id')
+    .maybeSingle()
+
+  if (error) {
+    console.error('Event attendance update failed:', { code: error.code })
+    return { error: 'We could not update your attendance. Please try again.' }
+  }
+
+  if (!updatedRole) {
+    return { error: 'You can only respond to an accepted event invitation.' }
+  }
+
+  revalidatePath(`/dashboard/events/${eventId}`)
+  return { error: null }
+}
