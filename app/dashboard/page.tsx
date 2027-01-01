@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { io } from 'next/cache'
 import { Suspense } from 'react'
 import DashboardLoading from './loading'
+import DeleteAccountButton from './delete-account-button'
 
 async function getCurrentTimestamp() {
   'use cache'
@@ -183,6 +184,7 @@ async function AuthenticatedDashboardPage() {
           count={pendingInvitationCount ?? 0}
         />
       </nav>
+      <DeleteAccountButton />
     </div>
   )
 }

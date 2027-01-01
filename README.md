@@ -20,6 +20,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 Set `APP_URL` to the absolute application origin (for example, `http://localhost:3000` for local development). Add `${APP_URL}/auth/confirm` to the Supabase project's allowed redirect URLs. Registration sends the username as Supabase Auth user metadata; the configured database trigger remains responsible for creating the profile.
 
+Account deletion uses Supabase Auth's Admin API. Configure `SUPABASE_SERVICE_ROLE_KEY` in the server environment; keep it secret and never expose it through a `NEXT_PUBLIC_` variable.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
