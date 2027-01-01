@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState } from 'react'
+import { useActionState, useState, type FormEvent } from 'react'
+import type { ReactNode } from 'react'
 import { signUp } from './actions'
 
 const initialState = {
@@ -9,8 +10,34 @@ const initialState = {
   success: null,
 }
 
-export default function SignupForm({ notice }: { notice: string | null }) {
-  const [state, formAction, pending] = useActionState(signUp, initialState)
+export default function SignupForm({ notice }: { notice: ReactNode }) {
+  const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const [confirmationError, setConfirmationError] = useState<string | null>(
+    null,
+  )
+  const [state, formAction, pending] = useActionState(
+    async (
+      previousState: Awaited<ReturnType<typeof signUp>>,
+      formData: FormData,
+    ) => {
+      const result = await signUp(previousState, formData)
+      setPassword('')
+      setConfirmation('')
+      return result
+    },
+    initialState,
+  )
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    if (password !== confirmation) {
+      event.preventDefault()
+      setConfirmationError('Your passwords do not match.')
+      return
+    }
+
+    setConfirmationError(null)
+  }
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#fbfaff] px-6 py-12 text-[#241b35]">
@@ -34,16 +61,13 @@ export default function SignupForm({ notice }: { notice: string | null }) {
           Make plans together, beyond the group chat.
         </p>
 
-        {notice && (
-          <p
-            role="status"
-            className="mt-6 rounded-xl bg-[#f2effa] px-4 py-3 text-sm text-[#514765]"
-          >
-            {notice}
-          </p>
-        )}
+        {notice}
 
-        <form action={formAction} className="mt-8 space-y-5">
+        <form
+          action={formAction}
+          onSubmit={handleSubmit}
+          className="mt-8 space-y-5"
+        >
           <div>
             <label
               htmlFor="username"
@@ -93,6 +117,11 @@ export default function SignupForm({ notice }: { notice: string | null }) {
               autoComplete="new-password"
               minLength={8}
               required
+              value={password}
+              onChange={(event) => {
+                setPassword(event.currentTarget.value)
+                setConfirmationError(null)
+              }}
               className="w-full rounded-xl border border-[#e4deee] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#8d70df] focus:ring-4 focus:ring-[#8d70df]/10"
             />
             <p className="mt-2 text-xs text-[#8a8099]">
@@ -100,9 +129,32 @@ export default function SignupForm({ notice }: { notice: string | null }) {
             </p>
           </div>
 
-          {state.error && (
+          <div>
+            <label
+              htmlFor="password-confirmation"
+              className="mb-2 block text-sm font-medium text-[#514765]"
+            >
+              Confirm password
+            </label>
+            <input
+              id="password-confirmation"
+              name="password-confirmation"
+              type="password"
+              autoComplete="new-password"
+              minLength={8}
+              required
+              value={confirmation}
+              onChange={(event) => {
+                setConfirmation(event.currentTarget.value)
+                setConfirmationError(null)
+              }}
+              className="w-full rounded-xl border border-[#e4deee] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#8d70df] focus:ring-4 focus:ring-[#8d70df]/10"
+            />
+          </div>
+
+          {(confirmationError || state.error) && (
             <p role="alert" className="text-sm text-red-700">
-              {state.error}
+              {confirmationError ?? state.error}
             </p>
           )}
           {state.success && (

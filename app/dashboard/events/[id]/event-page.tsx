@@ -100,7 +100,7 @@ export default function EventPage({
     const result = await updateEventSchedule(event.event_id, start, end)
     if (!result.error) {
       setEditModalOpen(false)
-      router.refresh()
+      window.location.reload()
     }
     return result
   }

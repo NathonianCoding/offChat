@@ -14,22 +14,32 @@ export async function signUp(
 ): Promise<SignupState> {
   const emailValue = formData.get('email')
   const passwordValue = formData.get('password')
+  const confirmationValue = formData.get('password-confirmation')
   const usernameValue = formData.get('username')
 
   if (
     typeof emailValue !== 'string' ||
     typeof passwordValue !== 'string' ||
+    typeof confirmationValue !== 'string' ||
     typeof usernameValue !== 'string'
   ) {
-    return { error: 'Enter an email, password, and username.', success: null }
+    return {
+      error: 'Enter an email, password, confirm your password, and username.',
+      success: null,
+    }
   }
 
   const email = emailValue.trim()
   const password = passwordValue
+  const confirmation = confirmationValue
   const username = usernameValue.trim()
 
   if (!email || !password || !username) {
     return { error: 'Enter an email, password, and username.', success: null }
+  }
+
+  if (password !== confirmation) {
+    return { error: 'Your passwords do not match.', success: null }
   }
 
   if (password.length < 8) {
