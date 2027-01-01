@@ -40,7 +40,7 @@ export default function Home() {
             Plans made together
           </div>
           <h1 className="text-6xl font-semibold tracking-[-0.06em] text-[#2c2140] sm:text-7xl md:text-8xl">
-            offChat
+            OffChat
           </h1>
           <p className="mt-5 text-lg font-medium tracking-tight text-[#756987] sm:text-2xl">
             Where plans leave the group chat
